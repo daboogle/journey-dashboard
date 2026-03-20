@@ -1,0 +1,212 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🎬 Journey Dashboard</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0a0a0a;color:#fff;min-height:100vh}
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh}
+.login{background:#1a1a1a;border-radius:16px;padding:40px;width:90%;max-width:360px;text-align:center;border:1px solid #333}
+.login h1{font-size:24px;margin-bottom:8px}
+.login p{color:#888;margin-bottom:24px;font-size:14px}
+.login input{width:100%;padding:14px;border-radius:8px;border:1px solid #333;background:#0a0a0a;color:#fff;font-size:16px;margin-bottom:16px}
+.login button{width:100%;padding:14px;border-radius:8px;border:none;background:#f59e0b;color:#000;font-size:16px;font-weight:600;cursor:pointer}
+.login button:hover{background:#d97706}
+.error{color:#ef4444;font-size:13px;margin-bottom:12px;display:none}
+.app{padding:20px;max-width:1200px;margin:0 auto;display:none}
+h1{font-size:28px;margin-bottom:4px}
+.subtitle{color:#888;margin-bottom:24px;font-size:14px}
+.tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.tab{padding:8px 16px;border-radius:20px;border:1px solid #333;background:#1a1a1a;color:#ccc;cursor:pointer;font-size:13px;transition:all .2s;user-select:none}
+.tab.active{background:#f59e0b;color:#000;border-color:#f59e0b;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.card{background:#1a1a1a;border-radius:12px;padding:20px;border:1px solid #222;transition:all .2s}
+.card:hover{border-color:#444}
+.card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;gap:8px}
+.card-title{font-size:16px;font-weight:600;flex:1}
+.badge{padding:4px 10px;border-radius:12px;font-size:11px;font-weight:600;text-transform:uppercase;white-space:nowrap}
+.badge.idea{background:#374151;color:#9ca3af}
+.badge.scripted{background:#1e3a5f;color:#60a5fa}
+.badge.recording{background:#713f12;color:#fbbf24}
+.badge.generating{background:#4c1d95;color:#a78bfa}
+.badge.ready{background:#14532d;color:#4ade80}
+.badge.posted{background:#065f46;color:#34d399}
+.cast{font-size:13px;color:#f59e0b;margin-bottom:8px}
+.script{font-size:13px;color:#aaa;line-height:1.5;margin-bottom:12px;max-height:80px;overflow:hidden}
+.note{font-size:12px;color:#666;margin-bottom:8px}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#666;flex-wrap:wrap;gap:8px}
+.actions{display:flex;gap:6px}
+.btn{padding:6px 12px;border-radius:6px;border:1px solid #333;background:#1a1a1a;color:#ccc;cursor:pointer;font-size:12px;transition:all .2s}
+.btn:hover{background:#333}
+.btn.primary{background:#f59e0b;color:#000;border-color:#f59e0b}
+.btn.danger{border-color:#dc2626;color:#dc2626}
+.btn.danger:hover{background:#dc2626;color:#fff}
+.modal-bg{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal-bg.show{display:flex}
+.modal{background:#1a1a1a;border-radius:16px;padding:28px;width:100%;max-width:500px;border:1px solid #333;max-height:90vh;overflow-y:auto}
+.modal h2{margin-bottom:16px;font-size:20px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;color:#888;margin-bottom:4px}
+.field input,.field textarea,.field select{width:100%;padding:10px;border-radius:8px;border:1px solid #333;background:#0a0a0a;color:#fff;font-size:14px;font-family:inherit}
+.field textarea{min-height:100px;resize:vertical}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.stats{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.stat{background:#1a1a1a;border-radius:10px;padding:14px 20px;border:1px solid #222;flex:1;min-width:80px;text-align:center}
+.stat-num{font-size:24px;font-weight:700;color:#f59e0b}
+.stat-label{font-size:11px;color:#888;text-transform:uppercase;margin-top:2px}
+.empty{text-align:center;padding:60px 20px;color:#555}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.logout{font-size:12px;color:#666;cursor:pointer;text-decoration:underline}
+</style></head><body>
+
+<div class="login-wrap" id="loginWrap">
+<div class="login">
+<h1>🎬 Journey Dashboard</h1>
+<p>Our Journey to Success — Content Planner</p>
+<p class="error" id="loginError">Wrong password. Try again.</p>
+<input type="password" id="pwInput" placeholder="Enter password" autofocus>
+<button onclick="tryLogin()">Enter</button>
+</div>
+</div>
+
+<div class="app" id="app">
+<div class="topbar">
+<div><h1>🎬 Journey Dashboard</h1><p class="subtitle">Our Journey to Success — Content Planner</p></div>
+<span class="logout" onclick="logout()">Logout</span>
+</div>
+<div class="stats" id="stats"></div>
+<div class="tabs" id="tabs">
+<div class="tab active" data-filter="all">All</div>
+<div class="tab" data-filter="idea">💡 Ideas</div>
+<div class="tab" data-filter="scripted">📝 Scripted</div>
+<div class="tab" data-filter="recording">🎙️ Recording</div>
+<div class="tab" data-filter="generating">⚙️ Generating</div>
+<div class="tab" data-filter="ready">✅ Ready</div>
+<div class="tab" data-filter="posted">📱 Posted</div>
+</div>
+<div style="margin-bottom:16px"><button class="btn primary" onclick="openModal()">+ New Content</button></div>
+<div class="grid" id="grid"></div>
+</div>
+
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+<div class="modal">
+<h2 id="modalTitle">New Content</h2>
+<div class="field"><label>Title</label><input id="f-title" placeholder="e.g. My First Eid — A Baby's Honest Review"></div>
+<div class="field"><label>Cast</label><input id="f-cast" placeholder="e.g. Zaki solo / Omar + Noah"></div>
+<div class="field"><label>Script</label><textarea id="f-script" placeholder="The voiceover script..."></textarea></div>
+<div class="field"><label>Status</label><select id="f-status">
+<option value="idea">💡 Idea</option>
+<option value="scripted">📝 Scripted</option>
+<option value="recording">🎙️ Recording</option>
+<option value="generating">⚙️ Generating</option>
+<option value="ready">✅ Ready</option>
+<option value="posted">📱 Posted</option>
+</select></div>
+<div class="field"><label>Scheduled Date</label><input id="f-date" type="date"></div>
+<div class="field"><label>Notes</label><textarea id="f-notes" placeholder="Photo requirements, Malaysian humour notes, etc." style="min-height:60px"></textarea></div>
+<input type="hidden" id="f-id">
+<div class="modal-actions">
+<button class="btn" onclick="closeModal()">Cancel</button>
+<button class="btn primary" onclick="saveItem()">Save</button>
+</div>
+</div>
+</div>
+
+<script>
+const PW_HASH='journey2026';
+const SEED_DATA=[{"id":"1","title":"My First Eid — A Baby's Honest Review","script":"So apparently it's Eid tomorrow. Everyone's excited. My brother's been talking about cookies for three days straight. My dad's been fasting all month and he is obsessed with AI. All I know is I better be getting a new outfit. I didn't choose this family to be underdressed.","cast":"Zaki solo","status":"ready","scheduledDate":"2026-03-21","notes":"✅ Video generated! Omar approved. Post on Eid day."},{"id":"2","title":"When Your Dad Says He Works From Home","script":"My dad says he works from home. But all I see is a man on his sofa talking to his laptop. Sometimes he gets excited and says 'IT'S WORKING.' Sir, what is working? The WiFi? Because that breaks every Tuesday lah.","cast":"Noah solo","status":"idea","scheduledDate":"2026-03-23","notes":"Needs Noah photo. Add Malaysian humour — 'lah' ending."},{"id":"3","title":"Living in Malaysia — A Toddler's Guide","script":"So we live in Malaysia. It's hot. Like... really hot. My mum puts sunscreen on me like she's icing a cake. The food is amazing but everything has chilli in it. I'm two and a half. I just want chicken nuggets. But no — here's some nasi lemak. At 7am. Confirm rain at 4pm also. Aiyo.","cast":"Noah solo","status":"idea","scheduledDate":"2026-03-25","notes":"Needs Noah photo. Malaysian references: nasi lemak breakfast, 4pm rain, aiyo."},{"id":"4","title":"My Brother Thinks He's the Boss","script":"My brother Noah is two and a half. He thinks he runs this house. He tells me when to sleep, what toys I can have, and where I can sit. Bro, you can't even tie your shoes. But I'll let him have his moment. One day I'll be bigger than him. And he won't see it coming.","cast":"Zaki solo","status":"scripted","scheduledDate":"2026-03-27","notes":"Zaki photo ready ✅. Needs voiceover recording."},{"id":"5","title":"Daddy-Son Business Meeting","script":"Omar: 'Noah, we need to talk about the business.' Noah: 'What business?' Omar: 'Our family business.' Noah: 'We have a business?' Omar: 'Yes, daddy works very hard—' Noah: 'Can we go to the playground?' Omar: '...after the meeting.' Noah: 'What meeting? I want ice cream lah.'","cast":"Omar + Noah","status":"idea","scheduledDate":"2026-03-29","notes":"Needs Omar + Noah photo together. Two separate Hedra clips stitched."},{"id":"6","title":"My Mum's Revert Story (According to a Baby)","script":"My mum became Muslim five years ago. She went from Sunday roasts to fasting for 30 days. She swapped her weekend plans for Quran class. And she says she's never been happier. I believe her. Except at iftar time when the food isn't ready. Then nobody is happy. Walao eh.","cast":"Zaki solo (about Aston)","status":"idea","scheduledDate":"2026-03-31","notes":"Celebrates Aston's journey. Loving and funny."},{"id":"7","title":"British Kids in Malaysia — Big Bro Explains","script":"Noah to Zaki: 'Okay listen bruv, let me tell you how it works here in Malaysia. First — it's hot. Always. Don't fight it. Second — the food is better than anything mummy makes. Sorry mummy. Third — everyone calls you cute. Just accept it. Fourth — you say okay lah after everything. Okay lah? Good.'","cast":"Noah + Zaki","status":"idea","scheduledDate":"","notes":"Needs both boys photo together. 'Okay lah' punchline."},{"id":"8","title":"When Dad Discovers a New AI Tool (META)","script":"Every week my dad finds a new AI thing. Last week he made ME talk using AI. Yeah. He put words in my mouth. Literally. I'm eight months old and apparently I have opinions about Eid now. What's next? A TED talk? A podcast? I just learned how to hold my head up lah. Can or not, daddy?","cast":"Zaki solo","status":"scripted","scheduledDate":"","notes":"META/self-referential. Great for engagement. Zaki photo ready ✅."},{"id":"9","title":"Bedtime Negotiations","script":"Omar: 'Noah, it's bedtime.' Noah: 'But I'm not tired.' Omar: 'You've been yawning for 20 minutes.' Noah: 'That's just my face.' Omar: 'Your face yawns?' Noah: 'Yes. Also I need water. And a snack. And one more episode. And also I need to tell you something important—' Omar: 'What?' Noah: 'I forgot. But it was very important.'","cast":"Omar + Noah","status":"idea","scheduledDate":"","notes":"Classic parenting humour. Needs Omar + Noah photo. Multi-clip stitch."},{"id":"10","title":"Malaysian Playground Review — Michelin Style","script":"Welcome to Noah's Playground Review. Today we're at KLCC park. Ambience: hot. Very hot. The slide is acceptable — good speed, smooth landing. The swings? Wait ah, got queue. Five stars for the splash pad. Minus two stars because my dad said 'five more minutes' twenty minutes ago. Overall: 7 out of 10. Would recommend. Bring water. Confirm you'll need it.","cast":"Noah solo","status":"idea","scheduledDate":"","notes":"Noah reviews playgrounds like a food critic. Malaysian humour throughout."}];
+
+let items=[], filter='all';
+
+function init(){
+  if(localStorage.getItem('journey_auth')===PW_HASH){showApp();return}
+  document.getElementById('loginWrap').style.display='flex';
+  document.getElementById('pwInput').addEventListener('keydown',e=>{if(e.key==='Enter')tryLogin()});
+}
+
+function tryLogin(){
+  const pw=document.getElementById('pwInput').value;
+  if(pw===PW_HASH){localStorage.setItem('journey_auth',pw);showApp()}
+  else{document.getElementById('loginError').style.display='block'}
+}
+
+function logout(){localStorage.removeItem('journey_auth');localStorage.removeItem('journey_items');location.reload()}
+
+function showApp(){
+  document.getElementById('loginWrap').style.display='none';
+  document.getElementById('app').style.display='block';
+  const stored=localStorage.getItem('journey_items');
+  items=stored?JSON.parse(stored):SEED_DATA;
+  if(!stored)save();
+  render();
+}
+
+function save(){localStorage.setItem('journey_items',JSON.stringify(items))}
+
+function render(){
+  const filtered=filter==='all'?items:items.filter(i=>i.status===filter);
+  const c={idea:0,scripted:0,recording:0,generating:0,ready:0,posted:0};
+  items.forEach(i=>c[i.status]=(c[i.status]||0)+1);
+  document.getElementById('stats').innerHTML=
+    '<div class="stat"><div class="stat-num">'+items.length+'</div><div class="stat-label">Total</div></div>'+
+    '<div class="stat"><div class="stat-num">'+c.ready+'</div><div class="stat-label">Ready</div></div>'+
+    '<div class="stat"><div class="stat-num">'+c.posted+'</div><div class="stat-label">Posted</div></div>'+
+    '<div class="stat"><div class="stat-num">'+(c.idea+c.scripted)+'</div><div class="stat-label">Pipeline</div></div>';
+  if(!filtered.length){
+    document.getElementById('grid').innerHTML='<div class="empty"><p style="font-size:48px;margin-bottom:12px">🎬</p><p>No content here yet.</p></div>';
+    return;
+  }
+  document.getElementById('grid').innerHTML=filtered.sort((a,b)=>(a.scheduledDate||'z').localeCompare(b.scheduledDate||'z')).map(i=>`
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">${esc(i.title)}</div>
+        <span class="badge ${i.status}">${i.status}</span>
+      </div>
+      <div class="cast">🎭 ${esc(i.cast||'TBD')}</div>
+      <div class="script">${esc(i.script||'No script yet')}</div>
+      ${i.notes?'<div class="note">📌 '+esc(i.notes)+'</div>':''}
+      <div class="meta">
+        <span>${i.scheduledDate?'📅 '+i.scheduledDate:'No date set'}</span>
+        <div class="actions">
+          <button class="btn" onclick="editItem('${i.id}')">Edit</button>
+          <button class="btn danger" onclick="deleteItem('${i.id}')">×</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+document.getElementById('tabs').addEventListener('click',e=>{
+  if(!e.target.classList.contains('tab'))return;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  e.target.classList.add('active');
+  filter=e.target.dataset.filter;
+  render();
+});
+
+function openModal(item){
+  document.getElementById('modalTitle').textContent=item?'Edit Content':'New Content';
+  document.getElementById('f-id').value=item?.id||'';
+  document.getElementById('f-title').value=item?.title||'';
+  document.getElementById('f-cast').value=item?.cast||'';
+  document.getElementById('f-script').value=item?.script||'';
+  document.getElementById('f-status').value=item?.status||'idea';
+  document.getElementById('f-date').value=item?.scheduledDate||'';
+  document.getElementById('f-notes').value=item?.notes||'';
+  document.getElementById('modalBg').classList.add('show');
+}
+function closeModal(){document.getElementById('modalBg').classList.remove('show')}
+
+function saveItem(){
+  const id=document.getElementById('f-id').value;
+  const data={title:document.getElementById('f-title').value,cast:document.getElementById('f-cast').value,script:document.getElementById('f-script').value,status:document.getElementById('f-status').value,scheduledDate:document.getElementById('f-date').value,notes:document.getElementById('f-notes').value};
+  if(id){const idx=items.findIndex(i=>i.id===id);if(idx>-1)items[idx]={...items[idx],...data}}
+  else{items.push({id:Date.now().toString(),...data})}
+  save();closeModal();render();
+}
+
+function editItem(id){openModal(items.find(i=>i.id===id))}
+function deleteItem(id){if(confirm('Delete this content?')){items=items.filter(i=>i.id!==id);save();render()}}
+
+init();
+</script></body></html>
